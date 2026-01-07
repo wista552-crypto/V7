@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#000000" id="theme-meta">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+    <title>EFC Master v6.0.58 | Gray Weekends</title>
+    <style>
+        :root {
+            /* Colors */
+            --bg: #000; --card-bg: rgba(28, 28, 30, 0.8); --accent: #0a84ff; 
+            --weekend: #ff453a; --text: #fff; --text-dim: rgba(235, 235, 245, 0.6); 
+            --border: rgba(255,255,255,0.15); --input-bg: rgba(118, 118, 128, 0.24);
+            --menu-bg: rgba(28, 28, 30, 0.96); 
+            --btn-grey: rgba(118, 118, 128, 0.24);
+            --ios-btn: #0a84ff; --segmented-bg: rgba(118, 118, 128, 0.24);
+            --cal-bg: #1c1c1e; --cal-today: rgba(10, 132, 255, 0.15);
+            --cal-win: rgba(48, 209, 88, 0.2); --cal-win-text: #30d158;
+            --st-red: #ff453a; --st-green: #30d158; --st-yellow: #ffd60a; --st-black: #000000;
+            --note-orange: #ff9500;
+        }
+        body.light-mode {
+            --bg: #f2f2f7; --card-bg: #ffffff; --text: #000000;
+            --border: rgba(60, 60, 67, 0.18); --input-bg: rgba(118, 118, 128, 0.12); 
+            --menu-bg: rgba(255, 255, 255, 0.96); --text-dim: rgba(60, 60, 67, 0.6); --btn-grey: rgba(118, 118, 128, 0.12);
+            --segmented-bg: rgba(118, 118, 128, 0.12);
+            --cal-bg: #ffffff; --cal-today: rgba(0,0,0,0.05);
+            --cal-win: rgba(52, 199, 89, 0.2); --cal-win-text: #34c759;
+            --st-red: #ff3b30; --st-green: #34c759; --st-yellow: #ffcc00;
+        }
+        
+        html, body {
+            margin: 0; padding: 0; min-height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif; 
+            background: var(--bg); color: var(--text);
+            -webkit-text-size-adjust: 100%; letter-spacing: -0.01em; 
+            transition: background 0.2s ease;
+            touch-action: pan-x pan-y;
+        }
+        
+        body.no-scroll { overflow: hidden !important; position: fixed; width: 100%; height: 100%; }
+
+        .ua-line { position: fixed; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(to right, #0057B7 50%, #FFD700 50%); z-index: 4000; }
+
+        .version-bar {
+            padding-top: calc(5px + env(safe-area-inset-top));
+            padding-bottom: 4px; text-align: center; font-size: 10px; font-weight: 600;
+            color: var(--text-dim); background: var(--bg);
+            display: flex; justify-content: center; align-items: center; gap: 6px;
+        }
+
+        header { 
+            position: sticky; top: 0; z-index: 1000; 
+            display: flex; justify-content: space-between; align-items: center; 
+            padding: 8px 16px; 
+            background: var(--bg); backdrop-filter: blur(40px); -webkit-backdrop-filter: blur(40px);
+            border-bottom: 0.5px solid var(--border); 
+            height: 54px;
+        }
+
+        .header-title-block { display: flex; flex-direction: column; justify-content: center; max-width: 55%; }
+        #mainTitle { color: var(--accent); margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.04em; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .header-status-row { display: flex; gap: 8px; margin-top: 2px; height: 14px; }
+        .h-status { display: none; align-items: center; gap: 3px; font-size: 10px; font-weight: 700; font-family: "SF Mono", monospace; }
+        .h-status.visible { display: flex; }
+        .h-dot { width: 6px; height: 6px; border-radius: 50%; }
+        .hs-red .h-dot { background: var(--st-red); } .hs-red span { color: var(--st-red); }
+        .hs-yellow .h-dot { background: var(--st-yellow); } .hs-yellow span { color: var(--st-yellow); }
+        .hs-green .h-dot { background: var(--st-green); } .hs-green span { color: var(--st-green); }
+        .hs-black span { color: var(--text); }
+        
+        .header-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+
+        .toolbar-capsule {
+            display: flex; align-items: center;
+            background: var(--input-bg);
+            border-radius: 99px; 
+            padding: 0; height: 38px;
+            border: 0.5px solid var(--border);
+            overflow: hidden;
+        }
+
+        .tool-btn {
+            width: 40px; height: 38px;
+            background: transparent; border: none;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; color: var(--accent);
+            transition: background 0.2s; position: relative;
+        }
+        .tool-btn:not(:last-child) { border-right: 1px solid var(--border); }
+        .tool-btn:active { background: rgba(120,120,128,0.15); }
+        .tool-btn:disabled { opacity: 0.3 !important; pointer-events: none; }
+        .tool-btn svg { width: 18px; height: 18px; stroke: var(--accent); stroke-width: 2.3; fill: none; pointer-events: none; }
+
+        .btn-menu-square {
+            width: 44px; height: 44px; border-radius: 12px;
+            background: var(--accent); display: flex; align-items: center; justify-content: center;
+            border: none; box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            transition: transform 0.1s;
+        }
+        .btn-menu-square svg { width: 22px; height: 22px; stroke: white; stroke-width: 2.5; fill: none; pointer-events: none; }
+        .btn-menu-square:active { transform: scale(0.94); opacity: 0.9; }
+
+        /* INPUTS & CONTROLS */
+        input, select, textarea { 
+            width: 100%; height: 36px; border-radius: 10px;
+            border: none; background: var(--input-bg); color: var(--text); 
+            font-size: 17px; font-weight: 400; text-align: center; text-align-last: center; 
+            outline: none; box-sizing: border-box; backdrop-filter: blur(10px);
+            font-family: inherit; padding: 0; margin: 0; -webkit-appearance: none; appearance: none; line-height: 36px;
+        }
+        /* Fix for iOS Select visibility */
+        .sidebar-row select { text-align: left; padding-left: 12px; }
+
+        input[readonly] { cursor: pointer; } 
+        .input-error { border: 1px solid var(--st-red) !important; background: rgba(255, 69, 58, 0.1) !important; }
+
+        button { 
+            height: 36px; border-radius: 99px; background: var(--ios-btn); border: none; 
+            font-weight: 600; color: white; cursor: pointer; font-size: 15px; display: flex; align-items: center; justify-content: center;
+            font-family: inherit; transition: transform 0.1s, opacity 0.1s;
+        }
+        button:active { opacity: 0.7; transform: scale(0.96); }
+        button:disabled { opacity: 0.3 !important; pointer-events: none; }
+
+        .round-btn {
+            flex: 0 0 36px; width: 36px; height: 36px; border-radius: 50%; padding: 0;
+            display: flex !important; align-items: center; justify-content: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .btn-compact { flex: 0 0 32px; width: 32px; height: 32px; }
+        .btn-blue { background: var(--accent) !important; }
+        .btn-red { background: var(--weekend) !important; }
+        .btn-yellow { background: var(--st-yellow) !important; color: black !important; }
+        .round-btn svg { width: 50%; height: 50%; stroke: white; stroke-width: 2.5; fill: none; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+        .btn-yellow svg { stroke: black; }
+
+        .segmented-control {
+            display: flex; background: var(--segmented-bg); border-radius: 9px; padding: 2px; 
+            width: 100%; box-sizing: border-box;
+        }
+        .segmented-control button {
+            flex: 1; height: 28px; font-size: 13px; font-weight: 500; background: transparent; 
+            color: var(--text); border: none; border-radius: 7px; z-index: 2; transition: all 0.2s; margin: 0; box-shadow: none;
+        }
+        .segmented-control button.active { 
+            background: var(--card-bg); color: var(--text); 
+            box-shadow: 0 3px 8px rgba(0,0,0,0.12), 0 3px 1px rgba(0,0,0,0.04); font-weight: 600;
+        }
+
+        /* SIDEBAR (Z-Index 3000 - Top Layer) */
+        .sidebar { 
+            position: fixed; top: 0; right: 0; width: 320px; height: 100%;
+            background: var(--menu-bg); backdrop-filter: blur(50px) saturate(180%); -webkit-backdrop-filter: blur(50px);
+            box-shadow: -10px 0 40px rgba(0,0,0,0.3);
+            z-index: 3000; transition: transform 0.4s cubic-bezier(0.32, 0.72, 0, 1); 
+            padding: 20px 16px; box-sizing: border-box; 
+            transform: translateX(100%); /* Start hidden */
+            overflow-y: auto; overscroll-behavior-x: none;
+            display: flex; flex-direction: column;
+        }
+        .sidebar.open { transform: translateX(0); }
+
+        .menu-group {
+            background: transparent; border-radius: 0; padding: 0; margin-bottom: 24px; flex-shrink: 0;
+        }
+
+        .sidebar label { font-size: 11px; font-weight: 600; color: var(--text-dim); display: block; margin: 0 0 8px 4px; text-transform: uppercase; letter-spacing: 0.05em; }
+        .sidebar-row { display: flex; align-items: center; gap: 10px; width: 100%; margin-bottom: 10px; }
+        .sidebar-row input, .sidebar-row select { flex: 1; min-width: 0; }
+        /* Prevent buttons from being squashed */
+        .sidebar-row button { flex-shrink: 0; }
+        
+        .sidebar-list-row { display: flex; align-items: center; gap: 8px; width: 100%; margin-bottom: 8px; }
+        .id-capsule { flex: 1; height: 36px; background: var(--input-bg); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; color: var(--text); font-family: "SF Mono", monospace; }
+
+        .settings-row { display: flex; gap: 12px; margin-bottom: 0; }
+        .settings-col { display: flex; flex-direction: column; gap: 4px; }
+
+        /* OVERLAYS */
+        .overlay { 
+            position: fixed; inset: 0; background: rgba(0,0,0,0.4); 
+            backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); 
+            display: none; z-index: 2500; /* Below sidebar, above popups */
+            opacity: 0; transition: opacity 0.3s ease; touch-action: none;
+        }
+        .overlay.open { display: block; opacity: 1; }
+
+        #search-overlay, #note-overlay {
+            position: fixed; top: 70px; left: 16px; right: 16px; z-index: 1050;
+            background: var(--card-bg); border: 0.5px solid var(--border);
+            border-radius: 14px; padding: 8px; display: none; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3); backdrop-filter: blur(20px);
+            align-items: center; gap: 8px;
+            animation: slideDown 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        #search-overlay.active, #note-overlay.active { display: flex; }
+        @keyframes slideDown { from { transform: translateY(-10px) scale(0.95); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
+
+        #noteInput { font-weight: 600; padding: 8px 4px; resize: none; text-align: center; font-size: 15px; line-height: 1.2; background: var(--input-bg); border-radius: 8px; flex: 1; height: 36px; border: none; color: var(--text); }
+
+        /* CONTENT */
+        #dashboard { margin: 12px 12px 0 12px; display: none; padding: 12px 16px; border-radius: 20px; background: rgba(10, 132, 255, 0.1); border: 1px solid rgba(10, 132, 255, 0.2); backdrop-filter: blur(20px); }
+        #dashboard.has-data { display: block; }
+        .dash-row { display: flex; align-items: center; gap: 8px; font-size: 10px; font-weight: 700; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.04em; }
+        .dash-row:last-child { margin-bottom: 0; }
+        .dash-label { min-width: 90px; text-align: left; }
+        .dash-list { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; }
+        .dash-chip { background: var(--card-bg); border-radius: 6px; padding: 3px 8px; font-size: 12px; font-weight: 600; color: var(--text); cursor: pointer; border: 0.5px solid var(--border); transition: transform 0.1s; }
+        
+        #grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(315px, 1fr)); gap: 12px; padding: 12px; padding-bottom: 80px; }
+        .empty-state { grid-column: 1 / -1; text-align: center; padding: 60px 20px; color: var(--text-dim); font-weight: 600; font-size: 14px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+        .empty-state svg { width: 48px; height: 48px; opacity: 0.3; stroke: var(--text); }
+
+        .card { background: var(--card-bg); border-radius: 20px; padding: 14px 16px; border: 0.5px solid var(--border); backdrop-filter: blur(40px); box-shadow: 0 4px 20px rgba(0,0,0,0.2); }
+        .card-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 8px; }
+        .card-title { font-size: 34px; font-weight: 800; color: var(--accent); letter-spacing: -0.03em; line-height: 1; flex-grow: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .header-controls-wrapper { display: flex; align-items: center; gap: 12px; flex-shrink: 0; margin-left: auto; }
+        .rule-stack { display: flex; flex-direction: column; justify-content: center; align-items: flex-end; text-align: right; }
+        .rule-line { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; line-height: 1.3; }
+        .control-panel { display: flex; gap: 10px; align-items: center; }
+        
+        .ctrl-btn { width: 36px; height: 36px; border-radius: 50%; background: var(--input-bg); border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s; position: relative; color: var(--text-dim); }
+        .ctrl-btn svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 2.3; fill: none; pointer-events: none; }
+        .ctrl-btn:active { transform: scale(0.92); background: rgba(118, 118, 128, 0.3); }
+        .ctrl-btn.btn-blue-cal { background: var(--accent); color: white; } .ctrl-btn.btn-blue-cal svg { stroke: white; }
+        .ctrl-btn.btn-yellow { background: var(--st-yellow); color: black; } .ctrl-btn.btn-yellow svg { stroke: black; }
+
+        .visit-row { display: flex; align-items: center; background: var(--input-bg); border-radius: 10px; margin-bottom: 6px; height: 32px; padding: 0 10px; border: none; }
+        .visit-row span { font-size: 11px; font-weight: 700; color: var(--accent); flex: 1; text-align: left; text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .visit-row input { background: transparent !important; border: none !important; flex: 0 0 90px; font-weight: 600; height: 100%; text-align: right; font-size: 15px; box-shadow: none !important; padding-right: 0; }
+        .visit-row.sequence-error { border: 1px solid var(--st-red); background: rgba(255, 69, 58, 0.1) !important; }
+        .visit-row.sequence-error span { color: var(--st-red) !important; }
+
+        .calc-box { margin-top: 12px; background: linear-gradient(90deg, rgba(10, 132, 255, 0.1) 0%, rgba(10, 132, 255, 0.02) 100%); border-radius: 14px; border-left: 5px solid var(--accent); padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: transform 0.1s; position: relative; overflow: hidden; border: 0.5px solid var(--border); border-left-width: 5px; }
+        .calc-box:active { transform: scale(0.98); background: rgba(10, 132, 255, 0.15); }
+        .calc-left { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; }
+        .calc-label-top { font-size: 10px; font-weight: 800; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px; }
+        .calc-label-bottom { font-size: 20px; font-weight: 800; color: var(--accent); line-height: 1; letter-spacing: -0.03em; }
+        .calc-right { display: flex; flex-direction: column; align-items: flex-end; justify-content: center; }
+        .calc-date { font-size: 16px; font-weight: 700; color: var(--text); letter-spacing: -0.02em; }
+        
+        /* GRAY WEEKENDS IN CALC BOX */
+        .calc-wk { font-size: 11px; font-weight: 500; color: var(--text-dim); margin-top: 4px; opacity: 0.9; }
+        
+        .calc-box.st-blue { border-left-color: var(--accent); } .calc-box.st-green { border-left-color: var(--st-green); background: linear-gradient(90deg, rgba(48, 209, 88, 0.1) 0%, rgba(48, 209, 88, 0.02) 100%); } .calc-box.st-yellow { border-left-color: var(--st-yellow); background: linear-gradient(90deg, rgba(255, 214, 10, 0.1) 0%, rgba(255, 214, 10, 0.02) 100%); } .calc-box.st-red { border-left-color: var(--st-red); background: linear-gradient(90deg, rgba(255, 69, 58, 0.1) 0%, rgba(255, 69, 58, 0.02) 100%); } .calc-box.st-black { border-left-color: var(--st-black); background: rgba(0,0,0,0.3); }
+
+        .cal-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); backdrop-filter: blur(20px); z-index: 4500; display: none; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.3s ease; }
+        .cal-modal.active { display: flex; opacity: 1; }
+        .cal-content { background: var(--cal-bg); width: 90%; max-width: 400px; height: 85vh; border-radius: 32px; display: flex; flex-direction: column; box-shadow: 0 40px 100px rgba(0,0,0,0.6); border: 0.5px solid var(--border); transform: translateY(30px); transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1); overflow: hidden; position: relative; }
+        .cal-modal.active .cal-content { transform: translateY(0); }
+        .cal-header-bar { height: 50px; display: flex; align-items: center; justify-content: center; margin: 10px 20px 0px 20px; background: var(--input-bg); border-radius: 14px; font-size: 16px; font-weight: 800; color: var(--accent); text-transform: uppercase; letter-spacing: 0.05em; flex-shrink: 0; }
+        .cal-scroll-area { flex: 1; overflow-y: auto; padding: 20px; -webkit-overflow-scrolling: touch; scroll-behavior: smooth; }
+        .cal-month-block { margin-bottom: 24px; scroll-margin-top: 20px; }
+        .cal-month-title { font-size: 18px; font-weight: 700; margin-bottom: 12px; color: var(--text); padding-left: 4px; letter-spacing: -0.02em; }
+        .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+        .cal-day-name { font-size: 10px; font-weight: 700; color: var(--text-dim); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.05em; }
+        .cal-day { height: 44px; display: flex; flex-direction: column; justify-content: flex-start; align-items: center; padding-top: 4px; font-size: 16px; font-weight: 500; border-radius: 10px; position: relative; cursor: pointer; transition: background 0.1s; }
+        .cal-day:active { background: var(--input-bg); }
+        
+        /* GRAY WEEKENDS IN CALENDAR */
+        .cal-day.weekend { color: var(--text-dim); opacity: 0.8; }
+        
+        .cal-day.today { background: var(--cal-today); font-weight: 800; color: var(--accent); opacity: 1; }
+        .cal-day.has-visit { background: var(--accent); color: white; border-radius: 10px; box-shadow: 0 4px 12px rgba(10,132,255,0.4); font-weight: 700; opacity: 1; }
+        .cal-day.in-window { background: var(--cal-win); color: var(--cal-win-text); font-weight: 600; opacity: 1; }
+        .cal-visit-tag { font-size: 8px; font-weight: 800; text-transform: uppercase; margin-top: 1px; opacity: 0.8; line-height: 1; }
+        .cal-close-btn { width: calc(100% - 40px); height: 52px; margin: 10px 20px 20px 20px; background: var(--accent); color: white; border-radius: 16px; font-weight: 600; font-size: 17px; border: none; flex-shrink: 0; }
+        .cal-popup-overlay { position: absolute; inset: 0; z-index: 10; background: rgba(0,0,0,0.6); backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.2s; }
+        .cal-popup-overlay.active { display: flex; opacity: 1; }
+        .cal-popup { background: var(--card-bg); width: 80%; border-radius: 24px; padding: 20px; border: 0.5px solid var(--border); box-shadow: 0 20px 60px rgba(0,0,0,0.5); display: flex; flex-direction: column; gap: 16px; text-align: center; transform: scale(0.9); transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .cal-popup-overlay.active .cal-popup { transform: scale(1); }
+        .cal-popup-title { font-size: 14px; font-weight: 800; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.05em; }
+        .cal-popup-date { font-size: 24px; font-weight: 800; color: var(--accent); line-height: 1; }
+        .cal-popup-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 4px; }
+        .cal-popup-input { width: 100%; height: 44px; font-size: 18px; font-weight: 700; background: var(--input-bg); border: 0.5px solid var(--border); border-radius: 12px; text-align: center; color: var(--text); outline: none; appearance: none; text-align-last: center; padding: 0; margin: 0; line-height: 44px; }
+        .cal-popup-actions { display: flex; gap: 10px; margin-top: 8px; }
+        .cal-popup-actions button { flex: 1; height: 44px; border-radius: 12px; font-size: 15px; font-weight: 600; border: none; }
+        .cal-popup-actions button:first-child { background: var(--input-bg); color: var(--text); }
+        .cal-popup-actions button:last-child { background: var(--accent); color: white; }
+
+        .note-display { font-size: 12px; font-weight: 700; color: var(--note-orange); text-transform: uppercase; margin-bottom: 8px; margin-top: 2px; white-space: pre-wrap; line-height: 1.3; text-align: center; letter-spacing: 0.03em; }
+
+        /* ADVANCED SETTINGS TOGGLE */
+        .advanced-settings { display: none; margin-top: 10px; padding-top: 10px; border-top: 0.5px solid var(--border); }
+        .advanced-settings.visible { display: block; animation: slideDown 0.2s ease; }
+        .adv-toggle { width: 100%; background: transparent !important; color: var(--accent); font-size: 11px; margin-bottom: 5px; border: 0.5px solid var(--border); }
+
+        .clear-all-btn {
+            background: rgba(255, 69, 58, 0.15) !important; border: 1px solid var(--weekend) !important;
+            color: var(--weekend) !important; font-weight: 700 !important; width: 100%; margin-top: 10px; border-radius: 99px;
+            font-size: 13px !important; text-transform: uppercase; letter-spacing: 0.03em;
+        }
+
+        .color-palette { display: flex; justify-content: space-between; margin-top: 8px; margin-bottom: 12px; padding: 0 8px; }
+        .color-circle {
+            width: 22px; height: 22px; border-radius: 50%; cursor: pointer;
+            border: 2px solid transparent; transition: transform 0.2s;
+        }
+        .color-circle.selected { transform: scale(1.2); border-color: var(--text); }
+        .color-circle:active { transform: scale(0.9); }
+
+        @media print {
+            @page { margin: 1cm; size: portrait; }
+            body { background: white; color: black; font-size: 10pt; font-family: "SF Pro Text", sans-serif; -webkit-print-color-adjust: exact; }
+            .ua-line, .overlay, .sidebar, header, .add-visit-row, .cal-modal, #dashboard, .control-panel, .btn-note-toggle, .cal-popup-overlay, .version-bar, #search-overlay, #note-overlay, .visit-row div:last-child, .settings-row, .sync-block { display: none !important; }
+            #grid { display: block !important; padding: 0 !important; }
+            .card { display: grid !important; grid-template-columns: 1fr 1fr !important; grid-template-rows: auto auto auto !important; align-items: center !important; border: none !important; border-bottom: 1px solid #ccc !important; padding: 10px 0 !important; margin: 0 !important; box-shadow: none !important; border-radius: 0 !important; background: transparent !important; page-break-inside: avoid !important; gap: 5px !important; }
+            .card-header { grid-column: 1 !important; grid-row: 1 !important; margin: 0 !important; justify-content: flex-start !important; width: 100% !important; }
+            .card-title { font-size: 14pt !important; font-weight: 900 !important; color: #000 !important; letter-spacing: -0.03em !important; }
+            .header-controls-wrapper { display: none !important; }
+            .note-display { grid-column: 1 !important; grid-row: 2 !important; display: block !important; text-align: left !important; font-size: 9pt !important; font-style: italic !important; color: #000 !important; margin: 2px 0 4px 0 !important; white-space: normal !important; }
+            .visit-row { display: none !important; }
+            .visit-row:last-of-type { display: flex !important; grid-column: 1 !important; grid-row: 3 !important; border: none !important; background: transparent !important; padding: 0 !important; width: 100% !important; align-items: center !important; height: auto !important; }
+            .visit-row span { font-size: 10pt !important; font-weight: 500 !important; color: #000 !important; text-transform: uppercase !important; margin-right: 5px !important; flex: 0 0 auto !important; }
+            .visit-row input { font-size: 10pt !important; font-weight: 700 !important; color: #000 !important; border: none !important; background: transparent !important; width: auto !important; padding: 0 !important; text-align: left !important; flex: 1 !important; box-shadow: none !important; }
+            .calc-box { grid-column: 2 !important; grid-row: 1 / span 3 !important; display: flex !important; flex-direction: column !important; align-items: flex-end !important; justify-content: center !important; border: none !important; background: transparent !important; margin: 0 !important; padding: 0 !important; border-radius: 0 !important; }
+            .calc-left { display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: flex-end !important; width: 100% !important; gap: 5px !important; }
+            .calc-label-top { display: block !important; font-size: 8pt !important; color: #000 !important; text-transform: uppercase !important; font-weight: 500 !important; margin: 0 !important; }
+            .calc-label-bottom { display: block !important; font-size: 10pt !important; font-weight: 800 !important; color: #000 !important; line-height: 1 !important; }
+            .calc-right { display: block !important; width: 100% !important; text-align: right !important; margin-top: 2px !important; }
+            .calc-date { font-size: 11pt !important; font-weight: 600 !important; color: #000 !important; letter-spacing: -0.02em !important; }
+            .calc-wk { display: none !important; }
+        }
+    </style>
+</head>
+<body id="body">
+<div class="ua-line"></div>
+<div class="version-bar"><span>v6.0.58</span><span>|</span><span>07.01.2026</span><span>|</span><span>Developed in UA by VS & AI</span></div>
+
+<div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+
+<div class="cal-modal" id="calModal" onclick="if(event.target===this) closeCalendar()">
+    <div class="cal-content">
+        <div class="cal-header-bar"><span id="calHeaderTitle">ОБЕРІТЬ ДАТУ</span></div>
+        <div class="cal-scroll-area" id="calScrollArea"></div>
+        <button class="cal-close-btn" onclick="closeCalendar()">Закрити</button>
+        <div class="cal-popup-overlay" id="calPopupOverlay">
+            <div class="cal-popup">
+                <div class="cal-popup-title">ПІДТВЕРДЖЕННЯ</div>
+                <div class="cal-popup-date" id="calPopupDate">--.--.----</div>
+                <div class="cal-popup-row"><select id="calPopupInput" class="cal-popup-input"></select></div>
+                <div class="cal-popup-actions"><button onclick="hideVisitPopup()">Скасувати</button><button onclick="confirmVisitPopup()">Додати</button></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<header>
+    <div class="header-title-block">
+        <h1 id="mainTitle">EFC 17504</h1>
+        <div class="header-status-row" id="headerStatusRow">
+            <div class="h-status hs-red"><div class="h-dot"></div><span id="hsRedVal">0</span></div>
+            <div class="h-status hs-yellow"><div class="h-dot"></div><span id="hsYellowVal">0</span></div>
+            <div class="h-status hs-green"><div class="h-dot"></div><span id="hsGreenVal">0</span></div>
+            <div class="h-status hs-black"><span style="font-size:12px;">⚠️</span><span id="hsBlackVal">0</span></div>
+        </div>
+    </div>
+    <div class="header-right">
+        <div class="toolbar-capsule">
+            <button class="tool-btn" onclick="undoVisit()" id="undoBtn"><svg viewBox="0 0 24 24" style="transform: scaleX(-1);"><path d="M14 9l6 6-6 6"/><path d="M4 4v7a4 4 0 0 0 4 4h11"/></svg></button>
+            <button class="tool-btn" onclick="redoVisit()" id="redoBtn"><svg viewBox="0 0 24 24"><path d="M14 9l6 6-6 6"/><path d="M4 4v7a4 4 0 0 0 4 4h11"/></svg></button>
+            <button class="tool-btn" onclick="window.print()"><svg viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg></button>
+            <button class="tool-btn" onclick="toggleSearch()"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></button>
+        </div>
+        <button class="btn-menu-square" onclick="toggleMenu()" data-t="btn_menu"><svg viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg></button>
+    </div>
+</header>
+
+<div id="search-overlay" onclick="if(event.target===this) toggleSearch()">
+    <input type="text" id="searchBox" placeholder="ID..." oninput="render()" style="font-weight:700;">
+    <button class="round-btn btn-compact btn-blue" onclick="toggleSearch()" style="flex:0 0 32px"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+</div>
+
+<div id="note-overlay" onclick="if(event.target===this) saveNote()">
+    <textarea id="noteInput" placeholder="Примітка..."></textarea>
+    <button class="round-btn btn-compact btn-blue" onclick="saveNote()" style="flex:0 0 32px"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></button>
+</div>
+
+<div class="sidebar" id="sidebar">
+    <div class="menu-group">
+        <label data-t="lbl_studies">МОЇ ДОСЛІДЖЕННЯ</label>
+        <div class="sidebar-row">
+            <select id="studySelector" onchange="switchStudy(this.value)"></select>
+            <button class="round-btn btn-yellow" onclick="editStudyTitle()"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg></button>
+            <button class="round-btn btn-blue" onclick="addNewStudy()"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></button>
+            <button class="round-btn btn-red" onclick="deleteStudy()"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg></button>
+        </div>
+    </div>
+    
+    <div class="menu-group">
+        <div class="settings-row">
+            <div class="settings-col" style="flex: 1.5;">
+                <label data-t="lbl_theme">ТЕМА</label>
+                <div class="segmented-control">
+                    <button id="btn-light" onclick="setTheme('light')" data-t="theme_day">ДЕНЬ</button>
+                    <button id="btn-auto" onclick="setTheme('auto')">AUTO</button>
+                    <button id="btn-dark" onclick="setTheme('dark')" data-t="theme_night">НІЧ</button>
+                </div>
+            </div>
+            <div class="settings-col" style="flex: 1;">
+                <label data-t="lbl_lang">МОВА</label>
+                <div class="segmented-control">
+                    <button id="btn-ua" onclick="setLang('ua')">UA</button>
+                    <button id="btn-en" onclick="setLang('en')">EN</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="menu-group">
+        <label data-t="lbl_log">ЖУРНАЛ ПОДІЙ</label>
+        <div id="log-area"></div>
+    </div>
+
+    <div class="menu-group">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+             <label style="margin:0;" data-t="lbl_rules">ПРАВИЛА ТА ПАЦІЄНТИ</label>
+             <div style="display:flex; gap:8px;">
+                 <button class="round-btn btn-compact btn-blue" onclick="undoRules()" id="undoRulesBtn">
+                    <svg viewBox="0 0 24 24" style="transform: scaleX(-1);"><path d="M14 9l6 6-6 6"/><path d="M4 4v7a4 4 0 0 0 4 4h11"/></svg>
+                 </button>
+                 <button class="round-btn btn-compact btn-blue" onclick="redoRules()" id="redoRulesBtn">
+                    <svg viewBox="0 0 24 24"><path d="M14 9l6 6-6 6"/><path d="M4 4v7a4 4 0 0 0 4 4h11"/></svg>
+                 </button>
+             </div>
+        </div>
+        
+        <div class="color-palette" id="ruleColorPalette"></div>
+
+        <label data-t="lbl_scope">ЗАСТОСУВАТИ ДО</label>
+        <select id="applyScope" onchange="toggleScopeInput()" style="margin-bottom:8px;">
+            <option value="all" data-t="scope_all">Всі пацієнти</option>
+            <option value="only" data-t="scope_only">Лише обрані</option>
+            <option value="except" data-t="scope_except">Крім обраних</option>
+        </select>
+        <div id="scopeInputWrapper" style="display:none; margin-bottom: 8px;"><input type="text" id="scopeIds" placeholder="ID..."></div>
+        <div style="display:flex; gap:6px;">
+            <div style="flex:1"><label data-t="lbl_min">МІН ДН.</label><input type="number" id="minDays" value="22"></div>
+            <div style="flex:1"><label data-t="lbl_max">МАКС ДН.</label><input type="number" id="maxDays" value="28"></div>
+        </div>
+        <div style="display:flex; gap:6px; margin-top:6px;">
+            <div style="flex:1"><label data-t="lbl_prefix">ПРЕФІКС</label><input type="text" id="prefix" value="W"></div>
+            <div style="flex:1"><label data-t="lbl_step">КРОК</label><input type="number" id="step" value="4"></div>
+        </div>
+        <div style="display:flex; gap:6px; margin-top:6px;">
+            <div style="flex:1"><label data-t="lbl_start">СТАРТ З ВІЗИТУ</label><input type="number" id="startFrom" value="0"></div>
+            <div style="flex:1"><label data-t="lbl_total">К-ТЬ ВІЗИТІВ</label><input type="number" id="visitCount" value="100"></div>
+        </div>
+        
+        <button class="sync-btn" onclick="toggleAdv()" style="width:100%; margin-top:10px; margin-bottom:10px; background: transparent !important; color: var(--accent) !important; border: 1px solid var(--border) !important;">⚙️ РОЗШИРЕНІ</button>
+        
+        <div id="advSettings" style="display:none; padding-top:10px; border-top:1px solid var(--border); margin-bottom:10px;">
+            <label>ЦИКЛ A (МАЖОР) МІН-МАКС</label>
+            <div style="display:flex; gap:6px; margin-bottom:6px;"><input type="number" id="cycleAmin" placeholder="10"><input type="number" id="cycleAmax" placeholder="12"></div>
+            <label>ЦИКЛ B (МІНОР) МІН-МАКС</label>
+            <div style="display:flex; gap:6px; margin-bottom:6px;"><input type="number" id="cycleBmin" placeholder="2"><input type="number" id="cycleBmax" placeholder="3"></div>
+            <label>КРОК НАЗВИ (W+?)</label>
+            <input type="number" id="visitNameStep" value="1">
+        </div>
+        
+        <button onclick="saveRules()" style="width:100%; margin-top:0px;" class="sync-btn" data-t="btn_update">ОНОВИТИ ПРАВИЛА</button>
+    </div>
+        
+    <div class="menu-group">
+        <label data-t="lbl_add">ДОДАТИ ПАЦІЄНТА</label>
+        
+        <button id="btnAddPatientTrigger" class="sync-btn" onclick="toggleAddPatientForm()" style="width:100%; margin-bottom:10px;" data-t="btn_add">+ ДОДАТИ ПАЦІЄНТА</button>
+        
+        <div id="addPatientForm">
+            <div class="sidebar-row">
+                <input type="text" id="newPatientId" placeholder="ID..." style="width: 100%;">
+            </div>
+            <div class="add-patient-actions">
+                <button class="sync-btn btn-form-cancel" onclick="toggleAddPatientForm()" data-t="btn_cancel">Скасувати</button>
+                <button class="sync-btn btn-form-create" onclick="addPatient()" data-t="btn_create">СТВОРИТИ</button>
+            </div>
+        </div>
+
+        <div id="patient-list-container">
+            <div id="sidebarPatientList"></div>
+        </div>
+    </div>
+
+    <div class="sync-block">
+        <label data-t="lbl_sync">СИНХРОНІЗАЦІЯ</label>
+        <div class="sync-row">
+            <button onclick="exportData()" class="sync-btn" data-t="btn_export">ЕКСПОРТ</button>
+            <button onclick="triggerImport()" class="sync-btn" data-t="btn_import">ІМПОРТ</button>
+        </div>
+        <input type="file" id="importInput" style="display:none" accept=".json" onchange="importData(this)">
+    </div>
+    <button onclick="doClear()" class="clear-all-btn" data-t="btn_clear">ОЧИСТИТИ ДОСЛІДЖЕННЯ</button>
+</div>
+
+<div id="dashboard">
+    <div class="dash-row" id="dashOverdueRow" style="display:none;">
+        <div class="dash-label" style="color:var(--st-red);">ПРОТЕРМІНОВАНІ:</div>
+        <div class="dash-list" id="dashOverdueList"></div>
+    </div>
+    <div class="dash-row" id="dashRedRow" style="display:none;">
+        <div class="dash-label" style="color:var(--st-red);">ЗАВЕРШУЮТЬСЯ:</div>
+        <div class="dash-list" id="dashRedList"></div>
+    </div>
+    <div class="dash-row" id="dashGreenRow" style="display:none;">
+        <div class="dash-label" style="color:var(--st-green);">АКТИВНІ:</div>
+        <div class="dash-list" id="dashGreenList"></div>
+    </div>
+    <div class="dash-row" id="dashYellowRow" style="display:none;">
+        <div class="dash-label" style="color:var(--st-yellow);">ОЧІКУЮТЬСЯ:</div>
+        <div class="dash-list" id="dashYellowList"></div>
+    </div>
+</div>
+
+<div id="grid"></div>
+
+<script>
+    const defaultIds = ["001", "002"];
+    const iosPalette = ["#0a84ff", "#ff9500", "#af52de", "#5856d6", "#30b0c7", "#ff2d55", "#ffcc00"];
+    const DB_KEY = "EFC_V6058_MAIN_GRAY_WK";
+    
+    // Valid DB keys to try migration from
+    const MIGRATION_KEYS = [
+        "EFC_V6057_MENU_INTERACTION_FIX",
+        "EFC_V6056_ADVANCED_FIX",
+        "EFC_V6055_STABLE_FIX",
+        "EFC_V6054_FIX",
+        "EFC_V6053_ADVANCED",
+        "EFC_V6052_PRINT_LAYOUT",
+        "EFC_V6051_ZOOM_BLOCK",
+        "EFC_V6050_PRINT",
+        "EFC_V6049_CENTERED",
+        "EFC_V6048_YELLOW_NOTE",
+        "EFC_V6047_NOTE_FINAL",
+        "EFC_V6046_NOTE_UI",
+        "EFC_V6045_NOTES",
+        "EFC_V6044_NOTE_FIX",
+        "EFC_V6043_FINAL"
+    ];
+    
+    const trans = {
+        ua: {
+            lbl_search: "ПОШУК ПАЦІЄНТА", lbl_theme: "ТЕМА", theme_day: "ДЕНЬ", theme_night: "НІЧ",
+            lbl_lang: "МОВА", lbl_log: "ЖУРНАЛ ПОДІЙ", lbl_title: "НАЗВА ДОСЛІДЖЕННЯ",
+            lbl_rules: "ПРАВИЛА ТА ПАЦІЄНТИ", lbl_scope: "ЗАСТОСУВАТИ ДО",
+            scope_all: "Всі пацієнти", scope_only: "Лише обрані", scope_except: "Крім обраних",
+            lbl_min: "МІН ДН.", lbl_max: "МАКС ДН.", lbl_prefix: "ПРЕФІКС", lbl_step: "КРОК",
+            lbl_total: "К-ТЬ ВІЗИТІВ", btn_update: "ОНОВИТИ ПРАВИЛА", lbl_add: "ДОДАТИ ПАЦІЄНТА",
+            btn_add: "+ ДОДАТИ ПАЦІЄНТА", btn_create: "СТВОРИТИ", btn_cancel: "СКАСУВАТИ",
+            lbl_sync: "СИНХРОНІЗАЦІЯ", btn_export: "ЕКСПОРТ",
+            btn_import: "ІМПОРТ", btn_clear: "ОЧИСТИТИ ДОСЛІДЖЕННЯ", btn_menu: "Меню",
+            visit: "ВІЗИТ", next_win: "НАСТУПНЕ ВІКНО", weekends: "Вихідні", note_ph: "Примітка...", date_ph: "ДАТА",
+            sys_ready: "Система готова", undo: "Скасовано", redo: "Повернуто", exported: "Файл збережено", imported: "Імпорт успішний", 
+            cleared: "Очищено", added: "Додано", removed: "Видалено", rules_upd: "Правила оновлено", confirm_del: "Видалити?", confirm_clear: "Очистити поточне дослідження?",
+            fill_err: "Оберіть дату і візит", date_err: "Перевірте дату", title_saved: "Назву збережено",
+            err_fill_fields: "Заповніть усі поля", err_min_max: "Мін > Макс!", err_scope_ids: "Вкажіть ID пацієнтів",
+            lbl_studies: "МОЇ ДОСЛІДЖЕННЯ", btn_add_study: "+ НОВЕ ДОСЛІДЖЕННЯ", confirm_del_study: "Видалити дослідження?", enter_study_name: "Введіть назву дослідження:",
+            enter_new_id: "Новий ID/Ім'я:", id_exists: "Такий ID вже існує!",
+            empty_state_msg: "Немає пацієнтів", no_results: "Нічого не знайдено",
+            next_win_visit: "ВІКНО", adding_visit: "НОВИЙ ВІЗИТ", editing_visit: "РЕДАГУВАННЯ", today_label: "СЬОГОДНІ",
+            lbl_start: "СТАРТ З ВІЗИТУ", cal_new: "ДАТА НОВОГО ВІЗИТУ", cal_win: "ВІКНО ВІЗИТУ", cal_edit: "РЕДАГУВАННЯ"
+        },
+        en: {
+            lbl_search: "SEARCH PATIENT", lbl_theme: "THEME", theme_day: "DAY", theme_night: "NIGHT",
+            lbl_lang: "LANG", lbl_log: "EVENT LOG", lbl_title: "STUDY TITLE",
+            lbl_rules: "RULES & PATIENTS", lbl_scope: "APPLY TO",
+            scope_all: "All patients", scope_only: "Only selected", scope_except: "Except selected",
+            lbl_min: "MIN DAYS", lbl_max: "MAX DAYS", lbl_prefix: "PREFIX", lbl_step: "STEP",
+            lbl_total: "TOTAL VISITS", btn_update: "UPDATE RULES", lbl_add: "ADD PATIENT",
+            btn_add: "+ ADD PATIENT", btn_create: "CREATE", btn_cancel: "CANCEL",
+            lbl_sync: "SYNCHRONIZATION", btn_export: "EXPORT",
+            btn_import: "IMPORT", btn_clear: "CLEAR STUDY", btn_menu: "Menu",
+            visit: "VISIT", next_win: "NEXT WINDOW", weekends: "Weekends", note_ph: "Note...", date_ph: "DATE",
+            sys_ready: "System ready", undo: "Undone", redo: "Redone", exported: "File saved", imported: "Import success", 
+            cleared: "Cleared", added: "Added", removed: "Removed", rules_upd: "Rules updated", confirm_del: "Delete?", confirm_clear: "Clear current study?",
+            fill_err: "Select date and visit", date_err: "Check date", title_saved: "Title saved",
+            err_fill_fields: "Fill all fields", err_min_max: "Min > Max!", err_scope_ids: "Provide IDs",
+            lbl_studies: "MY STUDIES", btn_add_study: "+ NEW STUDY", confirm_del_study: "Delete study?", enter_study_name: "Enter study name:",
+            enter_new_id: "New ID/Name:", id_exists: "ID already exists!",
+            empty_state_msg: "No patients found", no_results: "No matches found",
+            next_win_visit: "WINDOW", adding_visit: "NEW VISIT", editing_visit: "EDITING", today_label: "TODAY",
+            lbl_start: "START FROM VISIT", cal_new: "NEW VISIT DATE", cal_win: "VISIT WINDOW", cal_edit: "EDITING"
+        }
+    };
+
+    let db;
+    function initDB() {
+        try { 
+            let raw = localStorage.getItem(DB_KEY);
+            if (!raw) {
+                for (const oldKey of MIGRATION_KEYS) {
+                    const oldRaw = localStorage.getItem(oldKey);
+                    if (oldRaw) {
+                        db = JSON.parse(oldRaw);
+                        break;
+                    }
+                }
+                if (!db) {
+                    db = { currentIdx: 0, studies: [ createEmptyStudy("EFC 17504") ] };
+                }
+            } else {
+                db = JSON.parse(raw);
+            }
+        } catch(e) { 
+            db = { currentIdx: 0, studies: [ createEmptyStudy("EFC 17504") ] }; 
+        }
+        if(db.studies.length === 0) db = { currentIdx: 0, studies: [ createEmptyStudy("EFC 17504") ] };
+        
+        db.studies.forEach(s => {
+            if(!s.visits) s.visits = {};
+            if(typeof s.rules.startFrom === 'undefined') s.rules.startFrom = 0;
+            // Ensure advanced object exists
+            if(!s.rules.adv) s.rules.adv = { active: false, Amin: 10, Amax: 12, Bmin: 2, Bmax: 3, vStep: 1 };
+        });
+
+        save();
+    }
+
+    function createEmptyStudy(title) {
+        return { 
+            patients: [], visits: {}, patientSettings: {}, patientNotes: {}, 
+            rules: { 
+                title: title, min: 22, max: 28, pre: "W", step: 4, startFrom: 0, total: 100, theme: 'auto', lang: 'ua', scope: 'all', scopeIds: '', colorIdx: 0,
+                adv: { active: false, Amin: 10, Amax: 12, Bmin: 2, Bmax: 3, vStep: 1 }
+            } 
+        };
+    }
+
+    function getStudy() { return db.studies[db.currentIdx]; }
+
+    initDB();
+
+    let visitHistory = [], visitIdx = 0;
+    let rulesHistory = [], rulesIdx = 0;
+    
+    function resetHistory() {
+        const s = getStudy();
+        visitHistory = [JSON.stringify({ v: s.visits, n: s.patientNotes })]; visitIdx = 0;
+        rulesHistory = [JSON.stringify({ r: s.rules, p: s.patients, s: s.patientSettings })]; rulesIdx = 0;
+        updateHistoryButtons();
+    }
+    
+    resetHistory();
+
+    let currentLangKey = getStudy().rules.lang || 'ua';
+    if (!trans[currentLangKey]) { getStudy().rules.lang = 'ua'; currentLangKey = 'ua'; }
+    let displayLogs = [trans[currentLangKey].sys_ready];
+
+    function t(key) { return trans[getStudy().rules.lang][key] || key; }
+    
+    function toggleAdv() {
+        const p = document.getElementById('advSettings');
+        if(p.style.display === 'none') {
+             p.style.display = 'block';
+             p.classList.add('visible');
+        } else {
+             p.style.display = 'none';
+             p.classList.remove('visible');
+        }
+    }
+
+    function updateTexts() {
+        const s = getStudy();
+        const l = s.rules.lang;
+        document.querySelectorAll('[data-t]').forEach(el => {
+            if(el.dataset.t !== 'btn_menu') el.innerText = trans[l][el.dataset.t]; 
+        });
+        document.getElementById('searchBox').placeholder = "ID...";
+        document.getElementById('newPatientId').placeholder = "ID...";
+        document.getElementById('scopeIds').placeholder = "ID...";
+        
+        // Setup slider active states
+        document.getElementById('btn-ua').classList.toggle('active', l === 'ua');
+        document.getElementById('btn-en').classList.toggle('active', l === 'en');
+        
+        document.getElementById('mainTitle').innerText = s.rules.title || "Study";
+        document.getElementById('minDays').value = s.rules.min;
+        document.getElementById('maxDays').value = s.rules.max;
+        document.getElementById('prefix').value = s.rules.pre;
+        document.getElementById('step').value = s.rules.step;
+        document.getElementById('startFrom').value = s.rules.startFrom;
+        document.getElementById('visitCount').value = s.rules.total;
+        document.getElementById('applyScope').value = s.rules.scope;
+        document.getElementById('scopeIds').value = s.rules.scopeIds || '';
+        
+        // Advanced Inputs
+        if(s.rules.adv) {
+            document.getElementById('cycleAmin').value = s.rules.adv.Amin;
+            document.getElementById('cycleAmax').value = s.rules.adv.Amax;
+            document.getElementById('cycleBmin').value = s.rules.adv.Bmin;
+            document.getElementById('cycleBmax').value = s.rules.adv.Bmax;
+            document.getElementById('visitNameStep').value = s.rules.adv.vStep;
+            
+            if(s.rules.adv.active) {
+                document.getElementById('advSettings').style.display = 'block';
+            } else {
+                document.getElementById('advSettings').style.display = 'none';
+            }
+        }
+
+        toggleScopeInput();
+        renderStudySelector(); 
+        render(); renderLogs();
+    }
+
+    function setLang(lang) { getStudy().rules.lang = lang; save(); updateTexts(); pushRulesHistory("Lang: " + lang); }
+    function renderLogs() {
+        const logArea = document.getElementById('log-area'); if(!logArea) return;
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString('uk-UA', {hour:'2-digit', minute:'2-digit'});
+        logArea.innerHTML = displayLogs.map(log => `<div class="log-entry"><span>${log}</span><span>${timeStr}</span></div>`).join('');
+    }
+    function save() { localStorage.setItem(DB_KEY, JSON.stringify(db)); }
+
+    function initColorPicker() {
+        const container = document.getElementById('ruleColorPalette');
+        container.innerHTML = iosPalette.map(color => 
+            `<div class="color-circle" style="background:${color}" onclick="selectRuleColor('${color}', this)"></div>`
+        ).join('');
+        // Restore last selected
+        const lastColor = getStudy().rules.lastColor || iosPalette[0];
+        // Find matching element
+        const match = Array.from(container.children).find(child => child.style.background.includes(lastColor));
+        if(match) selectRuleColor(lastColor, match);
+        else selectRuleColor(iosPalette[0], container.children[0]);
+    }
+
+    function selectRuleColor(color, el) {
+        getStudy().rules.lastColor = color;
+        document.querySelectorAll('.color-circle').forEach(c => c.classList.remove('selected'));
+        if(el) el.classList.add('selected');
+    }
+
+    function pushVisitHistory(name) {
+        const s = getStudy();
+        const state = JSON.stringify({ v: s.visits, n: s.patientNotes });
+        if (state === visitHistory[visitIdx]) return;
+        visitHistory = visitHistory.slice(0, visitIdx + 1);
+        visitHistory.push(state);
+        if (visitHistory.length > 50) visitHistory.shift(); else visitIdx++;
+        if (name) { displayLogs.unshift(name); if (displayLogs.length > 50) displayLogs.pop(); renderLogs(); }
+        save(); updateHistoryButtons();
+    }
+
+    function pushRulesHistory(name) {
+        const s = getStudy();
+        const state = JSON.stringify({ r: s.rules, p: s.patients, s: s.patientSettings });
+        if (state === rulesHistory[rulesIdx]) return;
+        rulesHistory = rulesHistory.slice(0, rulesIdx + 1);
+        rulesHistory.push(state);
+        if (rulesHistory.length > 50) rulesHistory.shift(); else rulesIdx++;
+        if (name) { displayLogs.unshift(name); if (displayLogs.length > 50) displayLogs.pop(); renderLogs(); }
+        save(); updateHistoryButtons();
+    }
+
+    function undoVisit() {
+        if (visitIdx > 0) {
+            visitIdx--;
+            const state = JSON.parse(visitHistory[visitIdx]);
+            getStudy().visits = state.v;
+            getStudy().patientNotes = state.n;
+            save(); render(); updateHistoryButtons();
+            displayLogs.unshift(t('undo')); renderLogs();
+        }
+    }
+    function redoVisit() {
+        if (visitIdx < visitHistory.length - 1) {
+            visitIdx++;
+            const state = JSON.parse(visitHistory[visitIdx]);
+            getStudy().visits = state.v;
+            getStudy().patientNotes = state.n;
+            save(); render(); updateHistoryButtons();
+            displayLogs.unshift(t('redo')); renderLogs();
+        }
+    }
+
+    function undoRules() {
+        if (rulesIdx > 0) {
+            rulesIdx--;
+            const state = JSON.parse(rulesHistory[rulesIdx]);
+            getStudy().rules = state.r;
+            getStudy().patients = state.p;
+            getStudy().patientSettings = state.s;
+            save(); render(); updateTexts(); updateHistoryButtons();
+            displayLogs.unshift(t('undo')); renderLogs();
+        }
+    }
+    function redoRules() {
+        if (rulesIdx < rulesHistory.length - 1) {
+            rulesIdx++;
+            const state = JSON.parse(rulesHistory[rulesIdx]);
+            getStudy().rules = state.r;
+            getStudy().patients = state.p;
+            getStudy().patientSettings = state.s;
+            save(); render(); updateTexts(); updateHistoryButtons();
+            displayLogs.unshift(t('redo')); renderLogs();
+        }
+    }
+
+    function updateHistoryButtons() { 
+        document.getElementById('undoBtn').disabled = visitIdx === 0;
+        document.getElementById('redoBtn').disabled = visitIdx === visitHistory.length - 1;
+        document.getElementById('undoRulesBtn').disabled = rulesIdx === 0;
+        document.getElementById('redoRulesBtn').disabled = rulesIdx === rulesHistory.length - 1;
+    }
+    
+    function toggleMenu() { 
+        const side = document.getElementById('sidebar');
+        const overlay = document.getElementById('overlay');
+        const isOpen = side.classList.toggle('open');
+        overlay.classList.toggle('open');
+        
+        if (isOpen) {
+            document.body.classList.add('no-scroll');
+        } else {
+            document.body.classList.remove('no-scroll');
+        }
+    }
+
+    function toggleAddPatientForm() {
+        const btn = document.getElementById('btnAddPatientTrigger');
+        const form = document.getElementById('addPatientForm');
+        
+        if (form.style.display === 'flex') {
+            form.style.display = 'none';
+            btn.style.display = 'block';
+        } else {
+            form.style.display = 'flex';
+            btn.style.display = 'none';
+            document.getElementById('newPatientId').focus();
+        }
+    }
+
+    function toggleSearch() {
+        const overlay = document.getElementById('search-overlay');
+        overlay.classList.toggle('active');
+        if(overlay.classList.contains('active')) {
+            document.getElementById('searchBox').focus();
+        } else {
+            document.getElementById('searchBox').value = '';
+            render();
+        }
+    }
+
+    function toggleScopeInput() { document.getElementById('scopeInputWrapper').style.display = (document.getElementById('applyScope').value === 'all' ? 'none' : 'block'); }
+    
+    function setTheme(m) { 
+        getStudy().rules.theme = m; 
+        applyTheme(); 
+        pushRulesHistory("Theme: " + m); 
+    }
+
+    function applyTheme() { 
+        const s = getStudy();
+        const theme = s && s.rules ? s.rules.theme : 'auto';
+        const isL = theme === 'light' || (theme === 'auto' && window.matchMedia('(prefers-color-scheme: light)').matches); 
+        
+        document.body.classList.toggle('light-mode', isL); 
+        
+        const metaTag = document.getElementById('theme-meta');
+        if (metaTag) metaTag.setAttribute('content', isL ? '#f2f2f7' : '#000000');
+        
+        ['light', 'auto', 'dark'].forEach(k => {
+            const btn = document.getElementById('btn-' + k);
+            if(btn) {
+                if(k === theme) btn.classList.add('active');
+                else btn.classList.remove('active');
+            }
+        });
+    }
+
+    window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => { if (getStudy().rules.theme === 'auto') applyTheme(); });
+
+    function clearSearch() { document.getElementById('searchBox').value = ''; render(); }
+    function clearNewPatient() { document.getElementById('newPatientId').value = ''; }
+    function exportData() { const blob = new Blob([JSON.stringify(db)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `efc_backup.json`; a.click(); pushRulesHistory(t('exported')); }
+    function triggerImport() { document.getElementById('importInput').click(); }
+    function importData(input) {
+        const file = input.files[0]; if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            try { 
+                const data = JSON.parse(e.target.result); 
+                if (data.studies && Array.isArray(data.studies)) { 
+                    db = data; 
+                    save(); resetHistory(); updateTexts();
+                } else if(data.patients) {
+                    db = { currentIdx: 0, studies: [ data ] };
+                    save(); resetHistory(); updateTexts();
+                } else { alert("Invalid file"); } 
+            } catch (err) { alert("Error reading file"); }
+        }; reader.readAsText(file);
+    }
+    function autoResize(el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }
+
+    // UPDATED FUNCTION: Support startFrom AND Advanced Logic
+    function getCalcData(vList, sets) {
+        if (!vList || vList.length === 0) return null;
+        try {
+            const startFrom = parseInt(sets.startFrom || 0);
+            const filtered = vList.filter(v => parseInt(v.w) >= startFrom);
+            const sorted = (filtered.length > 0 ? filtered : vList)
+                .filter(v => v && v.d)
+                .sort((a,b) => new Date(a.d) - new Date(b.d));
+            
+            const lastV = sorted[sorted.length-1];
+            if (!lastV) return null;
+
+            const dt = new Date(parseInt(lastV.d.split('-')[0]), parseInt(lastV.d.split('-')[1])-1, parseInt(lastV.d.split('-')[2]), 12, 0, 0);
+            
+            // Logic Fork: Simple vs Advanced
+            let min, max, typeTag = '';
+            
+            if (sets.adv && sets.adv.active) {
+                // Advanced Logic
+                const lastW = parseInt(lastV.w);
+                const stepIdx = (lastW - startFrom) / (parseInt(sets.adv.vStep) || 1);
+                
+                if (stepIdx % 2 === 0) {
+                    min = parseInt(sets.adv.Amin);
+                    max = parseInt(sets.adv.Amax);
+                    typeTag = 'A';
+                } else {
+                    min = parseInt(sets.adv.Bmin);
+                    max = parseInt(sets.adv.Bmax);
+                    typeTag = 'B';
+                }
+            } else {
+                // Simple Logic
+                min = parseInt(sets.min);
+                max = parseInt(sets.max);
+            }
+
+            const d1 = new Date(dt); d1.setDate(dt.getDate() + min);
+            const d2 = new Date(dt); d2.setDate(dt.getDate() + max);
+            return { d1, d2, lastDate: dt, lastW: lastV.w, typeTag };
+        } catch(e) { return null; }
+    }
+
+    function renderCalcBox(id, vList, sets) {
+        const data = getCalcData(vList, sets);
+        
+        if (!data) return '';
+        const { d1, d2, lastW, typeTag } = data;
+        
+        let nextW;
+        if (sets.adv && sets.adv.active) {
+            nextW = parseInt(lastW) + parseInt(sets.adv.vStep || 1);
+        } else {
+            nextW = parseInt(lastW) + parseInt(sets.step);
+        }
+        
+        let title = t('next_win_visit') + (typeTag ? ` (${typeTag})` : '');
+        let nextWNum = `${sets.pre}${nextW}`;
+
+        const rangeStr = d1.toLocaleDateString('uk-UA') + " — " + d2.toLocaleDateString('uk-UA');
+        let wk = []; let t_iter = new Date(d1);
+        while (t_iter <= d2) { 
+            if (t_iter.getDay() === 0 || t_iter.getDay() === 6) wk.push(t_iter.toLocaleDateString('uk-UA', {day:'2-digit', month:'2-digit'}));
+            t_iter.setDate(t_iter.getDate()+1); 
+        }
+
+        const today = new Date(); today.setHours(12,0,0,0);
+        let statusClass = 'st-blue';
+        const diffStart = Math.ceil((d1 - today) / (1000 * 60 * 60 * 24));
+        const diffEnd = Math.ceil((d2 - today) / (1000 * 60 * 60 * 24));
+
+        if (today > d2) { statusClass = 'st-black'; }
+        else if (today >= d1 && diffEnd <= 4) { statusClass = 'st-red'; }
+        else if (today >= d1) { statusClass = 'st-green'; }
+        else if (today < d1 && diffStart <= 3) { statusClass = 'st-yellow'; }
+
+        return `<div class="calc-box ${statusClass}" onclick="openCalendar('${id}', 'CALC')">
+            <div class="calc-left">
+                <span class="calc-label-top">${title}</span>
+                <span class="calc-label-bottom">${nextWNum}</span>
+            </div>
+            <div class="calc-right">
+                <div class="calc-date">${rangeStr}</div>
+                <div class="calc-wk">${t('weekends')}: ${wk.join(', ')}</div>
+            </div>
+        </div>`;
+    }
+
+    let currentPatientId = null;
+    let currentCalStartDate = new Date();
+    let currentTargetInput = null;
+    let pendingDateStr = null;
+    let currentNoteId = null;
+
+    function openNote(id, btn) {
+        currentNoteId = id;
+        const noteText = getStudy().patientNotes[id] || "";
+        const overlay = document.getElementById('note-overlay');
+        const input = document.getElementById('noteInput');
+        
+        input.value = noteText;
+        const rect = btn.getBoundingClientRect();
+        overlay.style.top = (rect.bottom + 8) + 'px';
+        
+        overlay.classList.add('active');
+        input.focus();
+    }
+
+    function saveNote() {
+        if (currentNoteId) {
+            const val = document.getElementById('noteInput').value;
+            getStudy().patientNotes[currentNoteId] = val;
+            save();
+            pushVisitHistory("Updated Note");
+            render();
+        }
+        document.getElementById('note-overlay').classList.remove('active');
+        currentNoteId = null;
+    }
+
+    function openCalendar(id, target) {
+        currentPatientId = id;
+        currentTargetInput = target; 
+        
+        const titleEl = document.getElementById('calHeaderTitle');
+        const vList = getStudy().visits[id] || [];
+        const s = getStudy();
+        // Merge rules
+        const defRules = s.rules;
+        const patRules = s.patientSettings[id] || {};
+        if(!patRules.adv && defRules.adv) patRules.adv = JSON.parse(JSON.stringify(defRules.adv));
+        const sets = { ...defRules, ...patRules };
+
+        const pre = sets.pre || 'W';
+        const todayStr = new Date().toLocaleDateString('uk-UA');
+        
+        let startMonth = new Date(); 
+        
+        if (target === 'TODAY') {
+            titleEl.innerText = `${t('today_label')}: ${todayStr}`;
+        } else if (target === 'NEW') {
+            titleEl.innerText = t('cal_new');
+        } else if (target === 'CALC') {
+             const data = getCalcData(vList, sets);
+             if (data && vList.length > 0) {
+                 let nextW;
+                 if (sets.adv && sets.adv.active) {
+                    nextW = parseInt(data.lastW) + parseInt(sets.adv.vStep || 1);
+                 } else {
+                    nextW = parseInt(data.lastW) + parseInt(sets.step);
+                 }
+                 titleEl.innerText = `${t('cal_win')} ${pre}${nextW}`;
+                 startMonth = data.d1; 
+             } else {
+                 titleEl.innerText = `${t('today_label')}: ${todayStr}`;
+             }
+        } else {
+             const parts = target.split('-');
+             const idx = parseInt(parts[parts.length-1]);
+             if (vList[idx]) {
+                 titleEl.innerText = `${t('cal_edit')} ${pre}${vList[idx].w}`;
+                 startMonth = new Date(vList[idx].d); 
+             }
+        }
+
+        currentCalStartDate = startMonth;
+        renderVerticalCalendar(); 
+        
+        document.getElementById('calModal').classList.add('active');
+        document.body.classList.add('no-scroll');
+        
+        const targetId = `m-${startMonth.getFullYear()}-${startMonth.getMonth()}`;
+        setTimeout(() => {
+            const el = document.getElementById(targetId);
+            if(el) el.scrollIntoView({block: "center"});
+        }, 50);
+    }
+
+    function closeCalendar() {
+        document.getElementById('calModal').classList.remove('active');
+        document.body.classList.remove('no-scroll');
+        document.getElementById('calPopupOverlay').classList.remove('active');
+        currentPatientId = null;
+        currentTargetInput = null;
+    }
+
+    function renderVerticalCalendar() {
+        const container = document.getElementById('calScrollArea');
+        container.innerHTML = '';
+        const startYear = 2020;
+        const endYear = 2027;
+        for (let y = startYear; y <= endYear; y++) {
+            for (let m = 0; m < 12; m++) {
+                container.innerHTML += generateMonthHTML(new Date(y, m, 1));
+            }
+        }
+    }
+
+    function generateMonthHTML(date) {
+        const y = date.getFullYear(); const m = date.getMonth();
+        const monthNames = ["Січень","Лютий","Березень","Квітень","Травень","Червень","Липень","Серпень","Вересень","Жовтень","Листопад","Грудень"];
+        const monthName = getStudy().rules.lang === 'en' ? date.toLocaleString('default', { month: 'long' }) : monthNames[m];
+        let html = `<div class="cal-month-block" id="m-${y}-${m}"><div class="cal-month-title">${monthName} ${y}</div><div class="cal-grid">`;
+        const days = getStudy().rules.lang === 'en' ? ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'] : ['Пн','Вт','Ср','Чт','Пт','Сб','Нд'];
+        days.forEach(d => html += `<div class="cal-day-name">${d}</div>`);
+        const firstDay = new Date(y, m, 1).getDay() || 7; 
+        const daysInMonth = new Date(y, m+1, 0).getDate();
+        for(let i=1; i<firstDay; i++) html += `<div></div>`;
+        const vList = getStudy().visits[currentPatientId] || [];
+        // Need sets for current patient to display correct W num
+        const s = getStudy();
+        const sets = s.patientSettings[currentPatientId] || s.rules;
+        const prefix = sets.pre || 'W';
+        const calcData = getCalcData(vList, sets);
+
+        const todayStr = new Date().toDateString();
+        for(let d=1; d<=daysInMonth; d++) {
+            const curDate = new Date(y, m, d, 12, 0, 0);
+            let classes = 'cal-day';
+            if (curDate.getDay() === 0 || curDate.getDay() === 6) classes += ' weekend';
+            if (curDate.toDateString() === todayStr) classes += ' today';
+            
+            const visit = vList.find(v => new Date(v.d).toDateString() === curDate.toDateString());
+            
+            if (visit) classes += ' has-visit';
+            if (calcData && curDate >= calcData.d1 && curDate <= calcData.d2) classes += ' in-window';
+            
+            html += `<div class="${classes}" onclick="clickCalendarDay(${d}, ${m}, ${y})">
+                ${d}
+                ${visit ? `<div class="cal-visit-tag">${prefix}${visit.w}</div>` : ''}
+            </div>`;
+        }
+        html += `</div></div>`; return html;
+    }
+
+    function clickCalendarDay(d, m, y) {
+        if (!currentPatientId) return;
+        pendingDateStr = `${y}-${String(m+1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        
+        if (currentTargetInput === 'CALC' || currentTargetInput === 'TODAY' || currentTargetInput === 'NEW') {
+            const vList = getStudy().visits[currentPatientId] || [];
+            if (vList.some(v => v.d === pendingDateStr)) return; 
+            
+            let nextW = 0;
+            const s = getStudy();
+            const sets = s.patientSettings[currentPatientId] || s.rules;
+            const last = vList[vList.length-1];
+            
+            if(last) {
+                 if (sets.adv && sets.adv.active) {
+                    nextW = parseInt(last.w) + parseInt(sets.adv.vStep || 1);
+                 } else {
+                    nextW = parseInt(last.w) + parseInt(sets.step);
+                 }
+            }
+            
+            // Confirm popup logic
+            document.getElementById('calPopupDate').innerText = new Date(y, m, d).toLocaleDateString('uk-UA');
+            const selectEl = document.getElementById('calPopupInput');
+            selectEl.innerHTML = '';
+            // Populate select with logical next steps
+            const total = parseInt(s.rules.total || 100);
+            const step = parseInt(sets.step || 4);
+            for(let i=0; i<=total; i+= (sets.adv && sets.adv.active ? parseInt(sets.adv.vStep) : step)) {
+                 const opt = document.createElement('option');
+                 opt.value = i;
+                 opt.text = `${sets.pre}${i}`;
+                 if(i === nextW) opt.selected = true;
+                 selectEl.appendChild(opt);
+            }
+            document.getElementById('calPopupOverlay').classList.add('active');
+        } else {
+            const parts = currentTargetInput.split('-');
+            const vIndex = parseInt(parts[parts.length-1]);
+            if (!isNaN(vIndex) && getStudy().visits[currentPatientId][vIndex]) {
+                getStudy().visits[currentPatientId][vIndex].d = pendingDateStr;
+                getStudy().visits[currentPatientId].sort((a,b) => new Date(a.d) - new Date(b.d));
+                save(); pushVisitHistory("Updated date"); render(); closeCalendar();
+            }
+        }
+    }
+
+    function confirmVisitPopup() {
+        const nextW = document.getElementById('calPopupInput').value;
+        if (nextW && pendingDateStr) {
+            if (!getStudy().visits[currentPatientId]) getStudy().visits[currentPatientId] = [];
+            getStudy().visits[currentPatientId].push({ w: nextW, d: pendingDateStr });
+            getStudy().visits[currentPatientId].sort((a,b) => new Date(a.d) - new Date(b.d));
+            save(); pushVisitHistory(t('added') + " " + currentPatientId); render(); hideVisitPopup(); renderVerticalCalendar();
+        }
+    }
+
+    function hideVisitPopup() {
+        document.getElementById('calPopupOverlay').classList.remove('active');
+        pendingDateStr = null;
+    }
+
+    function editStudyTitle() {
+        const currentTitle = getStudy().rules.title;
+        const newTitle = prompt(t('enter_study_name'), currentTitle);
+        if (newTitle && newTitle.trim() !== "") {
+            getStudy().rules.title = newTitle.trim();
+            save();
+            pushRulesHistory("Renamed Study: " + newTitle);
+            updateTexts();
+        }
+    }
+    
+    function removePatient(id) { if(confirm(t('confirm_del'))) { getStudy().patients = getStudy().patients.filter(p => p !== id); pushRulesHistory(t('removed')+" "+id); render(); } }
+    function doClear() { if(confirm(t('confirm_clear'))) { getStudy().visits={}; getStudy().patientNotes={}; getStudy().patients=[...defaultIds]; pushVisitHistory(t('cleared')); render(); } }
+
+    // BLOCKS ZOOM ON iOS SAFARI (PINCH)
+    document.addEventListener('gesturestart', function(e) {
+        e.preventDefault();
+    });
+
+    initColorPicker(); applyTheme(); updateTexts(); updateHistoryButtons();
+</script>
+</body>
+</html>
